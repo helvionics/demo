@@ -1,0 +1,64 @@
+package main
+
+import (
+	"board"
+	"crypto/rand"
+	"time"
+
+	"github.com/helvionics/soc/rp2"
+	"github.com/helvionics/soc/rp2/deepsleep"
+	"github.com/helvionics/soc/usb"
+	_ "github.com/helvionics/soc/usb/adc/midi"
+	_ "github.com/helvionics/soc/usb/hid/keyboard"
+	_ "github.com/helvionics/soc/usb/hid/mouse"
+	_ "github.com/helvionics/soc/usb/msc"
+)
+
+func main() {
+	board.InitLED()
+
+	// USB CDC + generic USB stack
+	rp2.InitUSB()
+	if usb.USBCDC != nil {
+		_ = usb.USBCDC.WriteByte('!')
+	}
+
+	// Reset reason & BOOTSEL
+	_ = rp2.ResetReason().String()
+	_ = rp2.ResetReasonRaw()
+	_ = rp2.BootselButton()
+
+	// RNG & crypto/rand
+	_, _ = rp2.GetRNG()
+	var buf [16]byte
+	_, _ = rand.Read(buf[:])
+
+	// Peripherals
+	_ = rp2.SPI0.Configure(rp2.SPIConfig{SCK: rp2.GPIO2, SDO: rp2.GPIO3, SDI: rp2.GPIO4})
+	_ = rp2.I2C0.Configure(rp2.I2CConfig{SDA: rp2.GPIO4, SCL: rp2.GPIO5})
+	_ = rp2.PWM0.Configure(rp2.PWMConfig{})
+	rp2.InitADC()
+	adc := rp2.ADC{Pin: rp2.GPIO26}
+	adc.Configure(rp2.ADCConfig{})
+	_ = adc.Get()
+	_ = rp2.Flash.Size()
+	_ = rp2.Watchdog.Configure(rp2.WatchdogConfig{TimeoutMillis: 1000})
+	rp2.Watchdog.Update()
+
+	// DeepSleep
+	_ = deepsleep.WakeAfter(time.Second)
+	_ = deepsleep.WakeOnPin(rp2.GPIO6, true)
+	deepsleep.WriteRetained(0, 0x1234)
+	_ = deepsleep.ReadRetained(0)
+
+	if false {
+		_ = deepsleep.Sleep()
+		rp2.CPUReset()
+		rp2.EnterBootloader()
+	}
+
+	for {
+		board.ToggleLED()
+		time.Sleep(500 * time.Millisecond)
+	}
+}
