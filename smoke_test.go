@@ -173,13 +173,17 @@ func TestSmokeDrivers(t *testing.T) {
 
 func TestSmokeExamples(t *testing.T) {
 	const (
-		rp2350   = "pkg:github.com/helvionics/board/pimoroni/tiny-2350"
-		rp2350b  = "pkg:github.com/helvionics/board/pimoroni/pico-plus2"
-		esp32c3  = "pkg:github.com/helvionics/board/espressif/esp32c3-generic"
+		rp2350  = "pkg:github.com/helvionics/board/pimoroni/tiny-2350"
+		rp2350b = "pkg:github.com/helvionics/board/pimoroni/pico-plus2"
+		esp32c3 = "pkg:github.com/helvionics/board/espressif/esp32c3-generic"
+		esp32s3 = "pkg:github.com/helvionics/board/espressif/esp32s3-generic"
 	)
 
 	var cases []buildCase
-	portable := []string{"empty", "serial", "memstats", "embed", "rand", "time-offset", "bench-goro", "blinky1", "echo"}
+	portable := []string{
+		"empty", "serial", "memstats", "embed", "rand", "time-offset", "bench-goro", "blinky1", "echo",
+		"flash", "deepsleep", "watchdog", "reset", "hwrng", "i2c-scan",
+	}
 	for _, ex := range portable {
 		cases = append(cases,
 			buildCase{name: ex + "/rp2350", target: rp2350, pkg: "./examples/" + ex, ext: "uf2"},
@@ -187,20 +191,17 @@ func TestSmokeExamples(t *testing.T) {
 		)
 	}
 
-	rp2Examples := []string{
-		"rp2-flash", "rp2-deepsleep", "rp2-watchdog", "rp2-reset", "rp2-hwrng",
-		"rp2-hid-keyboard", "rp2-hid-mouse", "rp2-usb-midi", "rp2-usb-storage",
-	}
-	for _, ex := range rp2Examples {
-		cases = append(cases, buildCase{name: ex, target: rp2350, pkg: "./examples/" + ex, ext: "uf2"})
-	}
-	cases = append(cases, buildCase{name: "rp2-psram", target: rp2350b, pkg: "./examples/rp2-psram", ext: "uf2"})
+	cases = append(cases,
+		buildCase{name: "psram/pico-plus2", target: rp2350b, pkg: "./examples/psram", ext: "uf2"},
+		buildCase{name: "psram/esp32c3", target: esp32c3, pkg: "./examples/psram", ext: "bin"},
+	)
 
-	espExamples := []string{
-		"esp32-flash", "esp32-deepsleep", "esp32-watchdog", "esp32-reset", "esp32-hwrng", "esp32-i2c-scan",
-	}
-	for _, ex := range espExamples {
-		cases = append(cases, buildCase{name: ex, target: esp32c3, pkg: "./examples/" + ex, ext: "bin"})
+	usbExamples := []string{"hid-keyboard", "hid-mouse", "usb-midi", "usb-storage"}
+	for _, ex := range usbExamples {
+		cases = append(cases,
+			buildCase{name: ex + "/rp2350", target: rp2350, pkg: "./examples/" + ex, ext: "uf2"},
+			buildCase{name: ex + "/esp32s3-usbotg", target: esp32s3, pkg: "./examples/" + ex, ext: "bin", tags: "usbotg"},
+		)
 	}
 
 	runBuildCases(t, cases)
