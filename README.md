@@ -1,25 +1,38 @@
-# Helvionics Demos
+# Helvionics Demos (`github.com/helvionics/demo`)
 
-Out-of-tree TinyGo applications targeting Helvionics board and SoC modules.
+Out-of-tree TinyGo applications, portable upstream examples, and smoke tests targeting [github.com/helvionics/board](https://github.com/helvionics/board) and [github.com/helvionics/soc](https://github.com/helvionics/soc).
 
-## Examples
+## Contents
 
-### `blinky`
+- `blinky/` — Minimal LED blinky using virtual `import "board"`.
+- `rp2smoke/` — RP2 driver smoke test (GPIO, UART, SPI, I2C, PWM, ADC, Flash, RNG, Watchdog, DeepSleep, USB).
+- `esp32smoke/` — ESP32 driver smoke test across ESP32/S3/C3/C5/C6.
+- `examples/` — 20 portable examples faithfully ported from `tinygo/src/examples/`:
+  `bench-goro`, `blinky1`, `deepsleep`, `echo`, `embed`, `empty`, `flash`, `hid-keyboard`, `hid-mouse`, `hwrng`, `i2c-scan`, `memstats`, `psram`, `rand`, `reset`, `serial`, `time-offset`, `usb-midi`, `usb-storage`, `watchdog`.
+- `smoke_test.go` / `Makefile` — 88-subtest cross-compilation and `tinygo info -overlay` verification suite.
 
-Uses virtual `import "board"` to blink the onboard LED and print `tick` every 500 ms. The same application builds unchanged for any board implementing `board.InitLED()` and `board.ToggleLED()`.
-
-## Building
-
-Build a UF2 image for Pimoroni Tiny 2350:
-
-```bash
-tinygo build -o blinky-tiny2350.uf2 -target=pkg:github.com/helvionics/board/pimoroni/tiny-2350 ./blinky
-```
-
-Build the exact same code for Seeed XIAO RP2350:
+## Building & Flashing
 
 ```bash
-tinygo build -o blinky-xiao.uf2 -target=pkg:github.com/helvionics/board/seeed/xiao-rp2350 ./blinky
+# Pimoroni Tiny 2350 (RP2350, multicore)
+tinygo flash -monitor -scheduler=cores \
+  -target=pkg:github.com/helvionics/board/pimoroni/tiny-2350 ./blinky
+
+# Pimoroni Tiny 2350 (USB CDC echo)
+tinygo flash -monitor \
+  -target=pkg:github.com/helvionics/board/pimoroni/tiny-2350 ./examples/echo
+
+# ESP32-S3-N16R8-DevKit (1 MB PSRAM test)
+tinygo flash -monitor \
+  -target=pkg:github.com/helvionics/board/espressif/esp32s3-n16r8-devkit ./examples/psram
 ```
 
-> **Note:** When developing against local checkouts of `github.com/helvionics/board` and `github.com/helvionics/soc`, ensure `go.mod` `replace` directives (or a `go.work` file) point to your local directories.
+## Smoke Tests
+
+```bash
+make smoketest
+```
+
+Override the compiler binary with `TINYGO=/path/to/tinygo make smoketest`.
+
+> **Note:** When developing against local sibling checkouts of `board` and `soc`, keep the `replace` directives in `go.mod` (or a parent `go.work`).
