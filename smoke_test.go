@@ -112,6 +112,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 	boards := []string{
 		"espressif/esp32-generic",
 		"espressif/esp32s3-generic",
+		"espressif/esp32s3-n16r8-devkit",
 		"espressif/esp32c3-generic",
 		"espressif/esp32c5-devkitc-1",
 		"espressif/esp32c6-generic",
@@ -193,6 +194,7 @@ func TestSmokeExamples(t *testing.T) {
 
 	cases = append(cases,
 		buildCase{name: "psram/pico-plus2", target: rp2350b, pkg: "./examples/psram", ext: "uf2"},
+		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:github.com/helvionics/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
 		buildCase{name: "psram/esp32c3", target: esp32c3, pkg: "./examples/psram", ext: "bin"},
 	)
 
