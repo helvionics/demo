@@ -155,6 +155,68 @@ func TestSmokeBoardsESP32(t *testing.T) {
 	runBuildCases(t, cases)
 }
 
+func TestSmokeBoardsNRF52(t *testing.T) {
+	const base = "pkg:github.com/helvionics/board/"
+	boards := []string{
+		"adafruit/feather-nrf52840",
+		"seeed/xiao-nrf52840",
+		"bbc/microbit-v2",
+		"nordic/nrf52-dk",
+	}
+	var cases []buildCase
+	for _, b := range boards {
+		cases = append(cases, buildCase{
+			name:   b + "/tasks",
+			target: base + b,
+			pkg:    "./blinky",
+			ext:    "hex",
+		})
+	}
+	cases = append(cases,
+		buildCase{name: "feather-nrf52840/none", target: base + "adafruit/feather-nrf52840", pkg: "./blinky", ext: "hex", scheduler: "none"},
+		buildCase{name: "feather-nrf52840/echo", target: base + "adafruit/feather-nrf52840", pkg: "./examples/echo", ext: "hex"},
+		buildCase{name: "feather-nrf52840/flash", target: base + "adafruit/feather-nrf52840", pkg: "./examples/flash", ext: "hex"},
+		buildCase{name: "feather-nrf52840/deepsleep", target: base + "adafruit/feather-nrf52840", pkg: "./examples/deepsleep", ext: "hex"},
+		buildCase{name: "feather-nrf52840/watchdog", target: base + "adafruit/feather-nrf52840", pkg: "./examples/watchdog", ext: "hex"},
+		buildCase{name: "feather-nrf52840/hwrng", target: base + "adafruit/feather-nrf52840", pkg: "./examples/hwrng", ext: "hex"},
+		buildCase{name: "feather-nrf52840/usb-storage", target: base + "adafruit/feather-nrf52840", pkg: "./examples/usb-storage", ext: "hex"},
+	)
+	runBuildCases(t, cases)
+}
+
+func TestSmokeBoardsSTM32(t *testing.T) {
+	const base = "pkg:github.com/helvionics/board/"
+	boards := []string{
+		"st/bluepill",
+		"st/stm32f4disco",
+		"st/nucleo-g0b1re",
+		"st/nucleo-h753zi",
+		"st/nucleo-l432kc",
+		"st/nucleo-wl55jc",
+	}
+	var cases []buildCase
+	for _, b := range boards {
+		cases = append(cases, buildCase{
+			name:   b + "/tasks",
+			target: base + b,
+			pkg:    "./blinky",
+			ext:    "elf",
+		})
+	}
+	cases = append(cases,
+		buildCase{name: "stm32f4disco/none", target: base + "st/stm32f4disco", pkg: "./blinky", ext: "elf", scheduler: "none"},
+		buildCase{name: "stm32f4disco/echo-uart", target: base + "st/stm32f4disco", pkg: "./examples/echo", ext: "elf", serial: "uart"},
+		buildCase{name: "stm32f4disco/echo-usb", target: base + "st/stm32f4disco", pkg: "./examples/echo", ext: "elf", serial: "usb"},
+		buildCase{name: "stm32f4disco/flash", target: base + "st/stm32f4disco", pkg: "./examples/flash", ext: "elf"},
+		buildCase{name: "stm32f4disco/hwrng", target: base + "st/stm32f4disco", pkg: "./examples/hwrng", ext: "elf"},
+		buildCase{name: "stm32f4disco/usb-storage", target: base + "st/stm32f4disco", pkg: "./examples/usb-storage", ext: "elf", serial: "usb"},
+		buildCase{name: "nucleo-h753zi/usb-storage", target: base + "st/nucleo-h753zi", pkg: "./examples/usb-storage", ext: "elf", serial: "usb"},
+		buildCase{name: "nucleo-wl55jc/deepsleep", target: base + "st/nucleo-wl55jc", pkg: "./examples/deepsleep", ext: "elf"},
+		buildCase{name: "nucleo-g0b1re/watchdog", target: base + "st/nucleo-g0b1re", pkg: "./examples/watchdog", ext: "elf"},
+	)
+	runBuildCases(t, cases)
+}
+
 func TestSmokeDrivers(t *testing.T) {
 	const base = "pkg:github.com/helvionics/board/"
 	cases := []buildCase{
