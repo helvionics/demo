@@ -1,0 +1,250 @@
+package demo_test
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func tinygoBin(t *testing.T) string {
+	t.Helper()
+	if bin := os.Getenv("TINYGO"); bin != "" {
+		return bin
+	}
+	local := filepath.Join("..", "tinygo", "build", "tinygo")
+	if _, err := os.Stat(local); err == nil {
+		abs, err := filepath.Abs(local)
+		if err == nil {
+			return abs
+		}
+		return local
+	}
+	bin, err := exec.LookPath("tinygo")
+	if err != nil {
+		t.Fatalf("tinygo binary not found (set TINYGO env var or build ../tinygo/build/tinygo): %v", err)
+	}
+	return bin
+}
+
+type buildCase struct {
+	name      string
+	target    string
+	pkg       string
+	ext       string
+	scheduler string
+	tags      string
+}
+
+func runBuildCases(t *testing.T, cases []buildCase) {
+	t.Helper()
+	bin := tinygoBin(t)
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			out := filepath.Join(t.TempDir(), "out."+tc.ext)
+			args := []string{"build", "-o", out, "-target=" + tc.target}
+			if tc.scheduler != "" {
+				args = append(args, "-scheduler="+tc.scheduler)
+			}
+			if tc.tags != "" {
+				args = append(args, "-tags="+tc.tags)
+			}
+			args = append(args, tc.pkg)
+
+			cmd := exec.Command(bin, args...)
+			output, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("tinygo %s failed: %v\n%s", strings.Join(args, " "), err, string(output))
+			}
+			info, err := os.Stat(out)
+			if err != nil || info.Size() == 0 {
+				t.Fatalf("expected non-empty output %s (err=%v)", out, err)
+			}
+		})
+	}
+}
+
+func TestSmokeBoardsRP2(t *testing.T) {
+	const base = "pkg:github.com/helvionics/board/"
+	boards := []string{
+		"pimoroni/tiny-2350",
+		"pimoroni/pico-plus2",
+		"seeed/xiao-rp2350",
+		"seeed/xiao-rp2040",
+		"raspberrypi/pico",
+		"raspberrypi/pico2",
+		"adafruit/feather-rp2040",
+	}
+	var cases []buildCase
+	for _, b := range boards {
+		cases = append(cases, buildCase{
+			name:   b + "/tasks",
+			target: base + b,
+			pkg:    "./blinky",
+			ext:    "uf2",
+		})
+	}
+	// Scheduler matrix on RP2350 and RP2040.
+	for _, b := range []string{"pimoroni/tiny-2350", "raspberrypi/pico"} {
+		for _, sched := range []string{"none", "cores"} {
+			cases = append(cases, buildCase{
+				name:      b + "/" + sched,
+				target:    base + b,
+				pkg:       "./blinky",
+				ext:       "uf2",
+				scheduler: sched,
+			})
+		}
+	}
+	runBuildCases(t, cases)
+}
+
+func TestSmokeBoardsESP32(t *testing.T) {
+	const base = "pkg:github.com/helvionics/board/"
+	boards := []string{
+		"espressif/esp32-generic",
+		"espressif/esp32s3-generic",
+		"espressif/esp32c3-generic",
+		"espressif/esp32c5-devkitc-1",
+		"espressif/esp32c6-generic",
+		"espressif/esp32h2-devkitm-1",
+		"espressif/esp32p4-nano",
+		"seeed/xiao-esp32c3",
+		"seeed/xiao-esp32c6",
+		"seeed/xiao-esp32s3",
+		"adafruit/feather-esp32s3-tft",
+	}
+	var cases []buildCase
+	for _, b := range boards {
+		cases = append(cases, buildCase{
+			name:   b + "/tasks",
+			target: base + b,
+			pkg:    "./blinky",
+			ext:    "bin",
+		})
+	}
+	// Scheduler=none on representative RISC-V and Xtensa boards.
+	for _, b := range []string{"espressif/esp32c3-generic", "espressif/esp32s3-generic"} {
+		cases = append(cases, buildCase{
+			name:      b + "/none",
+			target:    base + b,
+			pkg:       "./blinky",
+			ext:       "bin",
+			scheduler: "none",
+		})
+	}
+	// Multicore scheduler=cores on dual-core ESP32 SoCs.
+	for _, b := range []string{"espressif/esp32-generic", "espressif/esp32s3-generic", "espressif/esp32p4-nano"} {
+		cases = append(cases, buildCase{
+			name:      b + "/cores",
+			target:    base + b,
+			pkg:       "./blinky",
+			ext:       "bin",
+			scheduler: "cores",
+		})
+	}
+	runBuildCases(t, cases)
+}
+
+func TestSmokeDrivers(t *testing.T) {
+	const base = "pkg:github.com/helvionics/board/"
+	cases := []buildCase{
+		{name: "rp2smoke/tiny-2350/tasks", target: base + "pimoroni/tiny-2350", pkg: "./rp2smoke", ext: "uf2", scheduler: "tasks"},
+		{name: "rp2smoke/tiny-2350/none", target: base + "pimoroni/tiny-2350", pkg: "./rp2smoke", ext: "uf2", scheduler: "none"},
+		{name: "rp2smoke/tiny-2350/cores", target: base + "pimoroni/tiny-2350", pkg: "./rp2smoke", ext: "uf2", scheduler: "cores"},
+		{name: "rp2smoke/pico/tasks", target: base + "raspberrypi/pico", pkg: "./rp2smoke", ext: "uf2", scheduler: "tasks"},
+		{name: "rp2smoke/pico/cores", target: base + "raspberrypi/pico", pkg: "./rp2smoke", ext: "uf2", scheduler: "cores"},
+		{name: "esp32smoke/esp32c3", target: base + "espressif/esp32c3-generic", pkg: "./esp32smoke", ext: "bin"},
+		{name: "esp32smoke/esp32c5", target: base + "espressif/esp32c5-devkitc-1", pkg: "./esp32smoke", ext: "bin"},
+		{name: "esp32smoke/esp32c6", target: base + "espressif/esp32c6-generic", pkg: "./esp32smoke", ext: "bin"},
+		{name: "esp32smoke/esp32/cores", target: base + "espressif/esp32-generic", pkg: "./esp32smoke", ext: "bin", scheduler: "cores"},
+		{name: "esp32smoke/esp32s3/cores+usbotg", target: base + "espressif/esp32s3-generic", pkg: "./esp32smoke", ext: "bin", scheduler: "cores", tags: "usbotg"},
+	}
+	runBuildCases(t, cases)
+}
+
+func TestSmokeExamples(t *testing.T) {
+	const (
+		rp2350   = "pkg:github.com/helvionics/board/pimoroni/tiny-2350"
+		rp2350b  = "pkg:github.com/helvionics/board/pimoroni/pico-plus2"
+		esp32c3  = "pkg:github.com/helvionics/board/espressif/esp32c3-generic"
+	)
+
+	var cases []buildCase
+	portable := []string{"empty", "serial", "memstats", "embed", "rand", "time-offset", "bench-goro", "blinky1"}
+	for _, ex := range portable {
+		cases = append(cases,
+			buildCase{name: ex + "/rp2350", target: rp2350, pkg: "./examples/" + ex, ext: "uf2"},
+			buildCase{name: ex + "/esp32c3", target: esp32c3, pkg: "./examples/" + ex, ext: "bin"},
+		)
+	}
+
+	rp2Examples := []string{
+		"rp2-flash", "rp2-deepsleep", "rp2-watchdog", "rp2-reset", "rp2-hwrng",
+		"rp2-hid-keyboard", "rp2-hid-mouse", "rp2-usb-midi", "rp2-usb-storage",
+	}
+	for _, ex := range rp2Examples {
+		cases = append(cases, buildCase{name: ex, target: rp2350, pkg: "./examples/" + ex, ext: "uf2"})
+	}
+	cases = append(cases, buildCase{name: "rp2-psram", target: rp2350b, pkg: "./examples/rp2-psram", ext: "uf2"})
+
+	espExamples := []string{
+		"esp32-flash", "esp32-deepsleep", "esp32-watchdog", "esp32-reset", "esp32-hwrng", "esp32-i2c-scan",
+	}
+	for _, ex := range espExamples {
+		cases = append(cases, buildCase{name: ex, target: esp32c3, pkg: "./examples/" + ex, ext: "bin"})
+	}
+
+	runBuildCases(t, cases)
+}
+
+func TestSmokeOverlay(t *testing.T) {
+	bin := tinygoBin(t)
+	targets := []string{
+		"pkg:github.com/helvionics/board/pimoroni/tiny-2350",
+		"pkg:github.com/helvionics/board/espressif/esp32c3-generic",
+	}
+	for _, target := range targets {
+		t.Run(target, func(t *testing.T) {
+			out, err := exec.Command(bin, "info", "-json", "-target="+target).CombinedOutput()
+			if err != nil {
+				t.Fatalf("tinygo info failed: %v\n%s", err, string(out))
+			}
+			var info struct {
+				GOROOT    string   `json:"goroot"`
+				Overlay   string   `json:"overlay"`
+				GOOS      string   `json:"goos"`
+				GOARCH    string   `json:"goarch"`
+				BuildTags []string `json:"build_tags"`
+			}
+			if err := json.Unmarshal(out, &info); err != nil {
+				t.Fatalf("failed to parse tinygo info json: %v", err)
+			}
+			if info.Overlay == "" {
+				t.Fatal("expected non-empty overlay path from tinygo info")
+			}
+			cmd := exec.Command("go", "list",
+				"-overlay="+info.Overlay,
+				"-tags="+strings.Join(info.BuildTags, ","),
+				"-f", "{{.ImportPath}}",
+				"./blinky", "board",
+			)
+			cmd.Env = append(os.Environ(),
+				"GOROOT="+info.GOROOT,
+				"GOOS="+info.GOOS,
+				"GOARCH="+info.GOARCH,
+			)
+			listOut, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("go list -overlay failed: %v\n%s", err, string(listOut))
+			}
+			if !strings.Contains(string(listOut), "board") {
+				t.Fatalf("expected board package in go list output, got:\n%s", string(listOut))
+			}
+		})
+	}
+}
