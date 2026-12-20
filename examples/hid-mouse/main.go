@@ -8,15 +8,31 @@ import (
 )
 
 func main() {
-	board.InitLED()
+	button := board.Button()
+
+	mouse := mouse.Port()
 	board.InitUSB()
-	m := mouse.Port()
 
 	for {
-		board.ToggleLED()
-		m.Move(10, 0)
-		time.Sleep(500 * time.Millisecond)
-		m.Move(-10, 0)
-		time.Sleep(500 * time.Millisecond)
+		if !button.Get() {
+			for j := 0; j < 5; j++ {
+				for i := 0; i < 100; i++ {
+					mouse.Move(1, 0)
+					time.Sleep(1 * time.Millisecond)
+				}
+
+				for i := 0; i < 100; i++ {
+					mouse.Move(0, 1)
+					time.Sleep(1 * time.Millisecond)
+				}
+
+				for i := 0; i < 100; i++ {
+					mouse.Move(-1, -1)
+					time.Sleep(1 * time.Millisecond)
+				}
+			}
+
+			time.Sleep(100 * time.Millisecond)
+		}
 	}
 }

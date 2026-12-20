@@ -1,3 +1,4 @@
+// Prints why the chip last reset, then resets it with board.CPUReset.
 package main
 
 import (
@@ -6,9 +7,12 @@ import (
 )
 
 func main() {
-	time.Sleep(time.Second)
-	println("board:", board.Name)
-	println("reset reason:", board.ResetReason().String(), "raw:", board.ResetReasonRaw())
-	time.Sleep(5 * time.Second)
+	time.Sleep(2 * time.Second)
+
+	println("reset reason:", board.ResetReason().String())
+	println("reset reason raw:", board.ResetReasonRaw())
+
+	println("resetting in 3 seconds")
+	time.Sleep(3 * time.Second)
 	board.CPUReset()
 }

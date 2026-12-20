@@ -6,26 +6,36 @@ import (
 )
 
 func main() {
+	//sleep for 2 secs for console
 	time.Sleep(2 * time.Second)
+
 	println("reset reason:", board.ResetReason().String())
 
-	wdt := board.Watchdog()
-	if wdt == nil {
-		println("watchdog not supported on", board.Name)
-		return
-	}
-	_ = wdt.Configure(1000)
-	wdt.Start()
+	watchdog := board.Watchdog()
 
+	println("configuring watchdog for max 1 second updates")
+	watchdog.Configure(1000)
+
+	// From this point the watchdog is running and Update must be
+	// called periodically, per the config
+	watchdog.Start()
+
+	// This loop should complete because watchdog update is called
+	// every 100ms.
 	start := time.Now()
+	println("updating watchdog for 3 seconds")
 	for i := 0; i < 30; i++ {
 		time.Sleep(100 * time.Millisecond)
-		wdt.Update()
+		watchdog.Update()
 		println("alive @", time.Since(start).String())
 	}
 
+	// This loop should cause a watchdog reset after 1s since
+	// there is no update call.
+	start = time.Now()
+	println("entering tight loop")
 	for {
 		time.Sleep(100 * time.Millisecond)
-		println("waiting for watchdog reset...")
+		println("alive @", time.Since(start).String())
 	}
 }

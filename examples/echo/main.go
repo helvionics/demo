@@ -1,3 +1,5 @@
+// This is an echo console running on the board's active serial console.
+// Connect using default baudrate for this hardware, 8-N-1 with your terminal program.
 package main
 
 import (
@@ -6,16 +8,30 @@ import (
 )
 
 func main() {
-	console := board.Serial()
-	_, _ = console.Write([]byte("echo ready on " + board.Name + "\r\n"))
+	uart := board.Serial()
+	uart.Write([]byte("Echo console enabled. Type something then press enter:\r\n"))
 
+	input := make([]byte, 64)
+	i := 0
 	for {
-		if console.Buffered() > 0 {
-			if b, err := console.ReadByte(); err == nil {
-				_ = console.WriteByte(b)
+		if uart.Buffered() > 0 {
+			data, _ := uart.ReadByte()
+
+			switch data {
+			case '\r', '\n':
+				// return key
+				uart.Write([]byte("\r\n"))
+				uart.Write([]byte("You typed: "))
+				uart.Write(input[:i])
+				uart.Write([]byte("\r\n"))
+				i = 0
+			default:
+				// just echo the character
+				uart.WriteByte(data)
+				input[i] = data
+				i++
 			}
-		} else {
-			time.Sleep(10 * time.Millisecond)
 		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }

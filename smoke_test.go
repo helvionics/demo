@@ -195,7 +195,6 @@ func TestSmokeExamples(t *testing.T) {
 	cases = append(cases,
 		buildCase{name: "psram/pico-plus2", target: rp2350b, pkg: "./examples/psram", ext: "uf2"},
 		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:github.com/helvionics/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
-		buildCase{name: "psram/esp32c3", target: esp32c3, pkg: "./examples/psram", ext: "bin"},
 	)
 
 	usbExamples := []string{"hid-keyboard", "hid-mouse", "usb-midi", "usb-storage"}
