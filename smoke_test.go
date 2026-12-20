@@ -35,6 +35,7 @@ type buildCase struct {
 	pkg       string
 	ext       string
 	scheduler string
+	serial    string
 	tags      string
 }
 
@@ -49,6 +50,9 @@ func runBuildCases(t *testing.T, cases []buildCase) {
 			args := []string{"build", "-o", out, "-target=" + tc.target}
 			if tc.scheduler != "" {
 				args = append(args, "-scheduler="+tc.scheduler)
+			}
+			if tc.serial != "" {
+				args = append(args, "-serial="+tc.serial)
 			}
 			if tc.tags != "" {
 				args = append(args, "-tags="+tc.tags)
@@ -175,7 +179,7 @@ func TestSmokeExamples(t *testing.T) {
 	)
 
 	var cases []buildCase
-	portable := []string{"empty", "serial", "memstats", "embed", "rand", "time-offset", "bench-goro", "blinky1"}
+	portable := []string{"empty", "serial", "memstats", "embed", "rand", "time-offset", "bench-goro", "blinky1", "echo"}
 	for _, ex := range portable {
 		cases = append(cases,
 			buildCase{name: ex + "/rp2350", target: rp2350, pkg: "./examples/" + ex, ext: "uf2"},
@@ -199,6 +203,23 @@ func TestSmokeExamples(t *testing.T) {
 		cases = append(cases, buildCase{name: ex, target: esp32c3, pkg: "./examples/" + ex, ext: "bin"})
 	}
 
+	runBuildCases(t, cases)
+}
+
+func TestSmokeSerialModes(t *testing.T) {
+	const base = "pkg:github.com/helvionics/board/"
+	cases := []buildCase{
+		{name: "rp2350/usb", target: base + "pimoroni/tiny-2350", pkg: "./examples/echo", ext: "uf2", serial: "usb"},
+		{name: "rp2350/uart", target: base + "pimoroni/tiny-2350", pkg: "./examples/echo", ext: "uf2", serial: "uart"},
+		{name: "rp2350/none", target: base + "pimoroni/tiny-2350", pkg: "./examples/echo", ext: "uf2", serial: "none"},
+		{name: "esp32c3/usb", target: base + "espressif/esp32c3-generic", pkg: "./examples/echo", ext: "bin", serial: "usb"},
+		{name: "esp32c3/uart", target: base + "espressif/esp32c3-generic", pkg: "./examples/echo", ext: "bin", serial: "uart"},
+		{name: "esp32c3/none", target: base + "espressif/esp32c3-generic", pkg: "./examples/echo", ext: "bin", serial: "none"},
+		{name: "esp32s3/usb", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "usb"},
+		{name: "esp32s3/usbotg", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "usb", tags: "usbotg"},
+		{name: "esp32s3/uart", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "uart"},
+		{name: "esp32s3/none", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "none"},
+	}
 	runBuildCases(t, cases)
 }
 
