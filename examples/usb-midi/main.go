@@ -4,7 +4,7 @@ import (
 	"board"
 	"time"
 
-	"github.com/helvionics/soc/usb/adc/midi"
+	"github.com/helvionics/soc/hal/usb/adc/midi"
 )
 
 // Try it easily by opening the following site in Chrome.

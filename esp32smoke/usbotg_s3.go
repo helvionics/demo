@@ -3,8 +3,8 @@
 package main
 
 import (
-	"github.com/helvionics/soc/esp32"
-	"github.com/helvionics/soc/usb"
+	"github.com/helvionics/soc/hal/usb"
+	"github.com/helvionics/soc/mcu/espressif/esp32"
 )
 
 func initOptionalUSB() {

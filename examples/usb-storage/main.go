@@ -4,7 +4,7 @@ import (
 	"board"
 	"time"
 
-	"github.com/helvionics/soc/usb/msc"
+	"github.com/helvionics/soc/hal/usb/msc"
 )
 
 // Disk geometry.

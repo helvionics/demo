@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/helvionics/soc/usb"
-	"github.com/helvionics/soc/usb/hid/keyboard"
+	"github.com/helvionics/soc/hal/usb"
+	"github.com/helvionics/soc/hal/usb/hid/keyboard"
 )
 
 var usbVID, usbPID string
