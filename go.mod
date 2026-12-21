@@ -1,12 +1,12 @@
-module github.com/helvionics/demo
+module go.helvionics.tech/demo
 
 go 1.24
 
-require github.com/helvionics/board v0.0.0
+require go.helvionics.tech/board v0.0.0
 
-require github.com/helvionics/soc v0.0.0 // indirect
+require go.helvionics.tech/soc v0.0.0 // indirect
 
 replace (
-	github.com/helvionics/board => ../board
-	github.com/helvionics/soc => ../soc
+	go.helvionics.tech/board => ../board
+	go.helvionics.tech/soc => ../soc
 )

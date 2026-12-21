@@ -5,9 +5,9 @@ import (
 	"crypto/rand"
 	"time"
 
-	"github.com/helvionics/soc/mcu/espressif/esp32"
-	"github.com/helvionics/soc/mcu/espressif/esp32/deepsleep"
-	"github.com/helvionics/soc/mcu/espressif/esp32/watchdog"
+	"go.helvionics.tech/soc/mcu/espressif/esp32"
+	"go.helvionics.tech/soc/mcu/espressif/esp32/deepsleep"
+	"go.helvionics.tech/soc/mcu/espressif/esp32/watchdog"
 )
 
 func main() {

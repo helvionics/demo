@@ -1,8 +1,8 @@
 package main
 
 // This example demonstrates how to use external PSRAM on supported targets
-// (e.g., -target=pkg:github.com/helvionics/board/espressif/esp32s3-n16r8-devkit
-// or -target=pkg:github.com/helvionics/board/pimoroni/pico-plus2).
+// (e.g., -target=pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit
+// or -target=pkg:go.helvionics.tech/board/pimoroni/pico-plus2).
 //
 // Variables placed in the `.psram` section via the `//go:section .psram`
 // pragma are stored in external PSRAM rather than internal SRAM.

@@ -4,7 +4,7 @@ import (
 	"board"
 	"time"
 
-	"github.com/helvionics/soc/hal/usb/hid/mouse"
+	"go.helvionics.tech/soc/hal/usb/hid/mouse"
 )
 
 func main() {

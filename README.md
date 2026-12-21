@@ -1,6 +1,6 @@
-# Helvionics Demos (`github.com/helvionics/demo`)
+# Helvionics Demos (`go.helvionics.tech/demo`)
 
-Out-of-tree TinyGo applications, portable upstream examples, and smoke tests targeting [github.com/helvionics/board](https://github.com/helvionics/board) and [github.com/helvionics/soc](https://github.com/helvionics/soc).
+Out-of-tree TinyGo applications, portable upstream examples, and smoke tests targeting [go.helvionics.tech/board](https://github.com/helvionics/board) and [go.helvionics.tech/soc](https://github.com/helvionics/soc).
 
 ## Contents
 
@@ -16,15 +16,15 @@ Out-of-tree TinyGo applications, portable upstream examples, and smoke tests tar
 ```bash
 # Pimoroni Tiny 2350 (RP2350, multicore)
 tinygo flash -monitor -scheduler=cores \
-  -target=pkg:github.com/helvionics/board/pimoroni/tiny-2350 ./blinky
+  -target=pkg:go.helvionics.tech/board/pimoroni/tiny-2350 ./blinky
 
 # Pimoroni Tiny 2350 (USB CDC echo)
 tinygo flash -monitor \
-  -target=pkg:github.com/helvionics/board/pimoroni/tiny-2350 ./examples/echo
+  -target=pkg:go.helvionics.tech/board/pimoroni/tiny-2350 ./examples/echo
 
 # ESP32-S3-N16R8-DevKit (1 MB PSRAM test)
 tinygo flash -monitor \
-  -target=pkg:github.com/helvionics/board/espressif/esp32s3-n16r8-devkit ./examples/psram
+  -target=pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit ./examples/psram
 ```
 
 ## Smoke Tests

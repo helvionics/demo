@@ -7,7 +7,7 @@ import (
 	"board"
 	"time"
 
-	"github.com/helvionics/soc/hal"
+	"go.helvionics.tech/soc/hal"
 )
 
 func main() {

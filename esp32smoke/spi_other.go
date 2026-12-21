@@ -2,6 +2,6 @@
 
 package main
 
-import "github.com/helvionics/soc/mcu/espressif/esp32"
+import "go.helvionics.tech/soc/mcu/espressif/esp32"
 
 func defaultSPI() *esp32.SPI { return esp32.SPI2 }

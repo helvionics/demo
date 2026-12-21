@@ -73,7 +73,7 @@ func runBuildCases(t *testing.T, cases []buildCase) {
 }
 
 func TestSmokeBoardsRP2(t *testing.T) {
-	const base = "pkg:github.com/helvionics/board/"
+	const base = "pkg:go.helvionics.tech/board/"
 	boards := []string{
 		"pimoroni/tiny-2350",
 		"pimoroni/pico-plus2",
@@ -108,7 +108,7 @@ func TestSmokeBoardsRP2(t *testing.T) {
 }
 
 func TestSmokeBoardsESP32(t *testing.T) {
-	const base = "pkg:github.com/helvionics/board/"
+	const base = "pkg:go.helvionics.tech/board/"
 	boards := []string{
 		"espressif/esp32-generic",
 		"espressif/esp32s3-generic",
@@ -156,7 +156,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 }
 
 func TestSmokeBoardsNRF52(t *testing.T) {
-	const base = "pkg:github.com/helvionics/board/"
+	const base = "pkg:go.helvionics.tech/board/"
 	boards := []string{
 		"adafruit/feather-nrf52840",
 		"seeed/xiao-nrf52840",
@@ -185,7 +185,7 @@ func TestSmokeBoardsNRF52(t *testing.T) {
 }
 
 func TestSmokeBoardsSTM32(t *testing.T) {
-	const base = "pkg:github.com/helvionics/board/"
+	const base = "pkg:go.helvionics.tech/board/"
 	boards := []string{
 		"st/bluepill",
 		"st/stm32f4disco",
@@ -218,7 +218,7 @@ func TestSmokeBoardsSTM32(t *testing.T) {
 }
 
 func TestSmokeDrivers(t *testing.T) {
-	const base = "pkg:github.com/helvionics/board/"
+	const base = "pkg:go.helvionics.tech/board/"
 	cases := []buildCase{
 		{name: "rp2smoke/tiny-2350/tasks", target: base + "pimoroni/tiny-2350", pkg: "./rp2smoke", ext: "uf2", scheduler: "tasks"},
 		{name: "rp2smoke/tiny-2350/none", target: base + "pimoroni/tiny-2350", pkg: "./rp2smoke", ext: "uf2", scheduler: "none"},
@@ -236,10 +236,10 @@ func TestSmokeDrivers(t *testing.T) {
 
 func TestSmokeExamples(t *testing.T) {
 	const (
-		rp2350  = "pkg:github.com/helvionics/board/pimoroni/tiny-2350"
-		rp2350b = "pkg:github.com/helvionics/board/pimoroni/pico-plus2"
-		esp32c3 = "pkg:github.com/helvionics/board/espressif/esp32c3-generic"
-		esp32s3 = "pkg:github.com/helvionics/board/espressif/esp32s3-generic"
+		rp2350  = "pkg:go.helvionics.tech/board/pimoroni/tiny-2350"
+		rp2350b = "pkg:go.helvionics.tech/board/pimoroni/pico-plus2"
+		esp32c3 = "pkg:go.helvionics.tech/board/espressif/esp32c3-generic"
+		esp32s3 = "pkg:go.helvionics.tech/board/espressif/esp32s3-generic"
 	)
 
 	var cases []buildCase
@@ -256,7 +256,7 @@ func TestSmokeExamples(t *testing.T) {
 
 	cases = append(cases,
 		buildCase{name: "psram/pico-plus2", target: rp2350b, pkg: "./examples/psram", ext: "uf2"},
-		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:github.com/helvionics/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
+		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
 	)
 
 	usbExamples := []string{"hid-keyboard", "hid-mouse", "usb-midi", "usb-storage"}
@@ -271,7 +271,7 @@ func TestSmokeExamples(t *testing.T) {
 }
 
 func TestSmokeSerialModes(t *testing.T) {
-	const base = "pkg:github.com/helvionics/board/"
+	const base = "pkg:go.helvionics.tech/board/"
 	cases := []buildCase{
 		{name: "rp2350/usb", target: base + "pimoroni/tiny-2350", pkg: "./examples/echo", ext: "uf2", serial: "usb"},
 		{name: "rp2350/uart", target: base + "pimoroni/tiny-2350", pkg: "./examples/echo", ext: "uf2", serial: "uart"},
@@ -290,8 +290,8 @@ func TestSmokeSerialModes(t *testing.T) {
 func TestSmokeOverlay(t *testing.T) {
 	bin := tinygoBin(t)
 	targets := []string{
-		"pkg:github.com/helvionics/board/pimoroni/tiny-2350",
-		"pkg:github.com/helvionics/board/espressif/esp32c3-generic",
+		"pkg:go.helvionics.tech/board/pimoroni/tiny-2350",
+		"pkg:go.helvionics.tech/board/espressif/esp32c3-generic",
 	}
 	for _, target := range targets {
 		t.Run(target, func(t *testing.T) {

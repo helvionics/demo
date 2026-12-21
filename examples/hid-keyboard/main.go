@@ -1,6 +1,6 @@
 // to override the USB Manufacturer or Product names:
 //
-// tinygo flash -target pkg:github.com/helvionics/board/pimoroni/tiny-2350 -ldflags="-X main.usbManufacturer='TinyGopher Labs' -X main.usbProduct='GopherKeyboard' -X main.usbSerial='XXXXX'" ./examples/hid-keyboard
+// tinygo flash -target pkg:go.helvionics.tech/board/pimoroni/tiny-2350 -ldflags="-X main.usbManufacturer='TinyGopher Labs' -X main.usbProduct='GopherKeyboard' -X main.usbSerial='XXXXX'" ./examples/hid-keyboard
 //
 // you can also override the VID/PID. however, only set this if you know what you are doing,
 // since changing it can make it difficult to reflash some devices.
@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/helvionics/soc/hal/usb"
-	"github.com/helvionics/soc/hal/usb/hid/keyboard"
+	"go.helvionics.tech/soc/hal/usb"
+	"go.helvionics.tech/soc/hal/usb/hid/keyboard"
 )
 
 var usbVID, usbPID string

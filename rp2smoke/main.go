@@ -5,13 +5,13 @@ import (
 	"crypto/rand"
 	"time"
 
-	"github.com/helvionics/soc/hal/usb"
-	_ "github.com/helvionics/soc/hal/usb/adc/midi"
-	_ "github.com/helvionics/soc/hal/usb/hid/keyboard"
-	_ "github.com/helvionics/soc/hal/usb/hid/mouse"
-	_ "github.com/helvionics/soc/hal/usb/msc"
-	"github.com/helvionics/soc/mcu/raspberrypi/rp2"
-	"github.com/helvionics/soc/mcu/raspberrypi/rp2/deepsleep"
+	"go.helvionics.tech/soc/hal/usb"
+	_ "go.helvionics.tech/soc/hal/usb/adc/midi"
+	_ "go.helvionics.tech/soc/hal/usb/hid/keyboard"
+	_ "go.helvionics.tech/soc/hal/usb/hid/mouse"
+	_ "go.helvionics.tech/soc/hal/usb/msc"
+	"go.helvionics.tech/soc/mcu/raspberrypi/rp2"
+	"go.helvionics.tech/soc/mcu/raspberrypi/rp2/deepsleep"
 )
 
 func main() {
