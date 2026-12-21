@@ -1,0 +1,4 @@
+go.helvionics.tech/board v0.1.0 h1:jwIf71nS7Z+hotqbV+4PjxupNqQWJkp+p8A8bmia/4c=
+go.helvionics.tech/board v0.1.0/go.mod h1:e0PALw5MGJgdomYynymfkOJLlqnRRPAF0FFGV2sQnWg=
+go.helvionics.tech/soc v0.1.0 h1:beKUtoCAkbbYI9d9NqLPdI+KARk+v6c9IvLI6rguMyg=
+go.helvionics.tech/soc v0.1.0/go.mod h1:0wVDiDhrcOoZUXv/8RK4uBKlOhzwH1mOwMxvvhpGbfc=

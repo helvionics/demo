@@ -217,6 +217,18 @@ func TestSmokeBoardsSTM32(t *testing.T) {
 	runBuildCases(t, cases)
 }
 
+func TestSmokeBoardsAVR(t *testing.T) {
+	const base = "pkg:go.helvionics.tech/board/"
+	cases := []buildCase{
+		{name: "arduino/uno/tasks", target: base + "arduino/uno", pkg: "./blinky", ext: "hex"},
+		{name: "arduino/uno/none", target: base + "arduino/uno", pkg: "./blinky", ext: "hex", scheduler: "none"},
+		{name: "arduino/uno/echo", target: base + "arduino/uno", pkg: "./examples/echo", ext: "hex"},
+		{name: "arduino/uno/i2c-scan", target: base + "arduino/uno", pkg: "./examples/i2c-scan", ext: "hex"},
+		{name: "arduino/uno/serial-none", target: base + "arduino/uno", pkg: "./examples/echo", ext: "hex", serial: "none"},
+	}
+	runBuildCases(t, cases)
+}
+
 func TestSmokeDrivers(t *testing.T) {
 	const base = "pkg:go.helvionics.tech/board/"
 	cases := []buildCase{
