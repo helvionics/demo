@@ -229,6 +229,58 @@ func TestSmokeBoardsAVR(t *testing.T) {
 	runBuildCases(t, cases)
 }
 
+func TestSmokeBoardsSAM(t *testing.T) {
+	const base = "pkg:go.helvionics.tech/board/"
+	cases := []buildCase{
+		{name: "adafruit/feather-m0/tasks", target: base + "adafruit/feather-m0", pkg: "./blinky", ext: "uf2"},
+		{name: "adafruit/feather-m0/none", target: base + "adafruit/feather-m0", pkg: "./blinky", ext: "uf2", scheduler: "none"},
+		{name: "adafruit/feather-m0/echo", target: base + "adafruit/feather-m0", pkg: "./examples/echo", ext: "uf2"},
+		{name: "adafruit/feather-m0/watchdog", target: base + "adafruit/feather-m0", pkg: "./examples/watchdog", ext: "uf2"},
+		{name: "adafruit/feather-m0/hid-keyboard", target: base + "adafruit/feather-m0", pkg: "./examples/hid-keyboard", ext: "uf2"},
+		{name: "adafruit/feather-m4/tasks", target: base + "adafruit/feather-m4", pkg: "./blinky", ext: "uf2"},
+		{name: "adafruit/feather-m4/none", target: base + "adafruit/feather-m4", pkg: "./blinky", ext: "uf2", scheduler: "none"},
+		{name: "adafruit/feather-m4/echo", target: base + "adafruit/feather-m4", pkg: "./examples/echo", ext: "uf2"},
+		{name: "adafruit/feather-m4/hwrng", target: base + "adafruit/feather-m4", pkg: "./examples/hwrng", ext: "uf2"},
+		{name: "adafruit/feather-m4/usb-storage", target: base + "adafruit/feather-m4", pkg: "./examples/usb-storage", ext: "uf2"},
+	}
+	runBuildCases(t, cases)
+}
+
+func TestSmokeBoardsNXP(t *testing.T) {
+	const base = "pkg:go.helvionics.tech/board/"
+	cases := []buildCase{
+		{name: "pjrc/teensy40/tasks", target: base + "pjrc/teensy40", pkg: "./blinky", ext: "hex"},
+		{name: "pjrc/teensy40/none", target: base + "pjrc/teensy40", pkg: "./blinky", ext: "hex", scheduler: "none"},
+		{name: "pjrc/teensy40/echo", target: base + "pjrc/teensy40", pkg: "./examples/echo", ext: "hex"},
+		{name: "pjrc/teensy40/i2c-scan", target: base + "pjrc/teensy40", pkg: "./examples/i2c-scan", ext: "hex"},
+		{name: "pjrc/teensy40/usb-storage", target: base + "pjrc/teensy40", pkg: "./examples/usb-storage", ext: "hex"},
+		{name: "pjrc/teensy41/tasks", target: base + "pjrc/teensy41", pkg: "./blinky", ext: "hex"},
+	}
+	runBuildCases(t, cases)
+}
+
+func TestSmokeBoardsBCM(t *testing.T) {
+	const base = "pkg:go.helvionics.tech/board/"
+	boards := []string{
+		"raspberrypi/pi-1b",
+		"raspberrypi/pi-2b",
+		"raspberrypi/pi-3b",
+		"raspberrypi/pi-zero-w",
+	}
+	var cases []buildCase
+	for _, b := range boards {
+		cases = append(cases,
+			buildCase{name: b + "/tasks", target: base + b, pkg: "./blinky", ext: "elf"},
+			buildCase{name: b + "/echo", target: base + b, pkg: "./examples/echo", ext: "elf"},
+		)
+	}
+	cases = append(cases,
+		buildCase{name: "raspberrypi/pi-3b/none", target: base + "raspberrypi/pi-3b", pkg: "./blinky", ext: "elf", scheduler: "none"},
+		buildCase{name: "raspberrypi/pi-3b/serial-none", target: base + "raspberrypi/pi-3b", pkg: "./examples/echo", ext: "elf", serial: "none"},
+	)
+	runBuildCases(t, cases)
+}
+
 func TestSmokeDrivers(t *testing.T) {
 	const base = "pkg:go.helvionics.tech/board/"
 	cases := []buildCase{
