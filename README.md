@@ -7,9 +7,10 @@ Out-of-tree TinyGo applications, portable upstream examples, and smoke tests tar
 - `blinky/` — Minimal LED blinky using virtual `import "board"`.
 - `rp2smoke/` — RP2 driver smoke test (GPIO, UART, SPI, I2C, PWM, ADC, Flash, RNG, Watchdog, DeepSleep, USB).
 - `esp32smoke/` — ESP32 driver smoke test across ESP32/S3/C3/C5/C6.
+- `stm32smoke/` — STM32 timer smoke test (board-owned `TIMx` with update and compare interrupts).
 - `examples/` — 20 portable examples faithfully ported from `tinygo/src/examples/`:
   `bench-goro`, `blinky1`, `deepsleep`, `echo`, `embed`, `empty`, `flash`, `hid-keyboard`, `hid-mouse`, `hwrng`, `i2c-scan`, `memstats`, `psram`, `rand`, `reset`, `serial`, `time-offset`, `usb-midi`, `usb-storage`, `watchdog`.
-- `smoke_test.go` / `Makefile` — 88-subtest cross-compilation and `tinygo info -overlay` verification suite.
+- `smoke_test.go` / `Makefile` — 153-subtest cross-compilation and `tinygo info -overlay` verification suite.
 
 ## Building & Flashing
 

@@ -12,6 +12,7 @@ import (
 	_ "go.helvionics.tech/soc/hal/usb/msc"
 	"go.helvionics.tech/soc/mcu/raspberrypi/rp2"
 	"go.helvionics.tech/soc/mcu/raspberrypi/rp2/deepsleep"
+	"go.helvionics.tech/soc/mcu/raspberrypi/rp2/reg"
 )
 
 func main() {
@@ -34,9 +35,11 @@ func main() {
 	_, _ = rand.Read(buf[:])
 
 	// Peripherals
-	_ = rp2.SPI0.Configure(rp2.SPIConfig{SCK: rp2.GPIO2, SDO: rp2.GPIO3, SDI: rp2.GPIO4})
-	_ = rp2.I2C0.Configure(rp2.I2CConfig{SDA: rp2.GPIO4, SCL: rp2.GPIO5})
-	_ = rp2.PWM0.Configure(rp2.PWMConfig{})
+	spi0 := &rp2.SPI{Bus: reg.SPI0}
+	_ = spi0.Configure(rp2.SPIConfig{SCK: rp2.GPIO2, SDO: rp2.GPIO3, SDI: rp2.GPIO4})
+	i2c0 := &rp2.I2C{Bus: reg.I2C0}
+	_ = i2c0.Configure(rp2.I2CConfig{SDA: rp2.GPIO4, SCL: rp2.GPIO5})
+	_ = board.PWM0.Configure(rp2.PWMConfig{})
 	rp2.InitADC()
 	adc := rp2.ADC{Pin: rp2.GPIO26}
 	adc.Configure(rp2.ADCConfig{})

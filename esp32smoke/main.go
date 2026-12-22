@@ -7,6 +7,7 @@ import (
 
 	"go.helvionics.tech/soc/mcu/espressif/esp32"
 	"go.helvionics.tech/soc/mcu/espressif/esp32/deepsleep"
+	"go.helvionics.tech/soc/mcu/espressif/esp32/reg"
 	"go.helvionics.tech/soc/mcu/espressif/esp32/watchdog"
 )
 
@@ -24,7 +25,8 @@ func main() {
 	_, _ = rand.Read(buf[:])
 
 	// Peripherals
-	_ = esp32.I2C0.Configure(esp32.I2CConfig{SDA: esp32.GPIO4, SCL: esp32.GPIO5})
+	i2c0 := &esp32.I2C{Bus: reg.I2C0}
+	_ = i2c0.Configure(esp32.I2CConfig{SDA: esp32.GPIO4, SCL: esp32.GPIO5})
 	_ = defaultSPI().Configure(esp32.SPIConfig{SCK: esp32.GPIO6, SDO: esp32.GPIO7, SDI: esp32.GPIO2})
 	_ = esp32.Flash.Size()
 	_ = watchdog.Configure(watchdog.Config{TimeoutMillis: 1000})

@@ -204,6 +204,12 @@ func TestSmokeBoardsSTM32(t *testing.T) {
 		})
 	}
 	cases = append(cases,
+		buildCase{name: "bluepill/timer", target: base + "st/bluepill", pkg: "./stm32smoke", ext: "elf"},
+		buildCase{name: "stm32f4disco/timer", target: base + "st/stm32f4disco", pkg: "./stm32smoke", ext: "elf"},
+		buildCase{name: "nucleo-g0b1re/timer", target: base + "st/nucleo-g0b1re", pkg: "./stm32smoke", ext: "elf"},
+		buildCase{name: "nucleo-h753zi/timer", target: base + "st/nucleo-h753zi", pkg: "./stm32smoke", ext: "elf"},
+		buildCase{name: "nucleo-l432kc/timer", target: base + "st/nucleo-l432kc", pkg: "./stm32smoke", ext: "elf"},
+		buildCase{name: "nucleo-wl55jc/timer", target: base + "st/nucleo-wl55jc", pkg: "./stm32smoke", ext: "elf"},
 		buildCase{name: "stm32f4disco/none", target: base + "st/stm32f4disco", pkg: "./blinky", ext: "elf", scheduler: "none"},
 		buildCase{name: "stm32f4disco/echo-uart", target: base + "st/stm32f4disco", pkg: "./examples/echo", ext: "elf", serial: "uart"},
 		buildCase{name: "stm32f4disco/echo-usb", target: base + "st/stm32f4disco", pkg: "./examples/echo", ext: "elf", serial: "usb"},
