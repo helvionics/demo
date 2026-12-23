@@ -4,5 +4,7 @@ go 1.24
 
 require (
 	go.helvionics.tech/board v0.2.3
+	go.helvionics.tech/drivers v0.1.0
 	go.helvionics.tech/soc v0.2.4
+	tinygo.org/x/drivers v0.27.1-0.20240509133757-7dbca2a54349
 )
