@@ -122,6 +122,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 		"seeed/xiao-esp32c6",
 		"seeed/xiao-esp32s3",
 		"adafruit/feather-esp32s3-tft",
+		"waveshare/esp32p4-module-devkit",
 	}
 	var cases []buildCase
 	for _, b := range boards {
@@ -133,7 +134,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 		})
 	}
 	// Scheduler=none on representative RISC-V and Xtensa boards.
-	for _, b := range []string{"espressif/esp32c3-generic", "espressif/esp32s3-generic"} {
+	for _, b := range []string{"espressif/esp32c3-generic", "espressif/esp32s3-generic", "waveshare/esp32p4-module-devkit"} {
 		cases = append(cases, buildCase{
 			name:      b + "/none",
 			target:    base + b,
@@ -143,7 +144,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 		})
 	}
 	// Multicore scheduler=cores on dual-core ESP32 SoCs.
-	for _, b := range []string{"espressif/esp32-generic", "espressif/esp32s3-generic", "espressif/esp32p4-nano"} {
+	for _, b := range []string{"espressif/esp32-generic", "espressif/esp32s3-generic", "espressif/esp32p4-nano", "waveshare/esp32p4-module-devkit"} {
 		cases = append(cases, buildCase{
 			name:      b + "/cores",
 			target:    base + b,
@@ -310,6 +311,7 @@ func TestSmokeExamples(t *testing.T) {
 		rp2350b = "pkg:go.helvionics.tech/board/pimoroni/pico-plus2"
 		esp32c3 = "pkg:go.helvionics.tech/board/espressif/esp32c3-generic"
 		esp32s3 = "pkg:go.helvionics.tech/board/espressif/esp32s3-generic"
+		esp32p4 = "pkg:go.helvionics.tech/board/waveshare/esp32p4-module-devkit"
 	)
 
 	var cases []buildCase
@@ -321,12 +323,14 @@ func TestSmokeExamples(t *testing.T) {
 		cases = append(cases,
 			buildCase{name: ex + "/rp2350", target: rp2350, pkg: "./examples/" + ex, ext: "uf2"},
 			buildCase{name: ex + "/esp32c3", target: esp32c3, pkg: "./examples/" + ex, ext: "bin"},
+			buildCase{name: ex + "/esp32p4", target: esp32p4, pkg: "./examples/" + ex, ext: "bin"},
 		)
 	}
 
 	cases = append(cases,
 		buildCase{name: "psram/pico-plus2", target: rp2350b, pkg: "./examples/psram", ext: "uf2"},
 		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
+		buildCase{name: "psram/esp32p4-module-devkit", target: esp32p4, pkg: "./examples/psram", ext: "bin"},
 	)
 
 	usbExamples := []string{"hid-keyboard", "hid-mouse", "usb-midi", "usb-storage"}
@@ -353,6 +357,9 @@ func TestSmokeSerialModes(t *testing.T) {
 		{name: "esp32s3/usbotg", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "usb", tags: "usbotg"},
 		{name: "esp32s3/uart", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "uart"},
 		{name: "esp32s3/none", target: base + "espressif/esp32s3-generic", pkg: "./examples/echo", ext: "bin", serial: "none"},
+		{name: "esp32p4/usb", target: base + "waveshare/esp32p4-module-devkit", pkg: "./examples/echo", ext: "bin", serial: "usb"},
+		{name: "esp32p4/uart", target: base + "waveshare/esp32p4-module-devkit", pkg: "./examples/echo", ext: "bin", serial: "uart"},
+		{name: "esp32p4/none", target: base + "waveshare/esp32p4-module-devkit", pkg: "./examples/echo", ext: "bin", serial: "none"},
 	}
 	runBuildCases(t, cases)
 }
@@ -362,6 +369,7 @@ func TestSmokeOverlay(t *testing.T) {
 	targets := []string{
 		"pkg:go.helvionics.tech/board/pimoroni/tiny-2350",
 		"pkg:go.helvionics.tech/board/espressif/esp32c3-generic",
+		"pkg:go.helvionics.tech/board/waveshare/esp32p4-module-devkit",
 	}
 	for _, target := range targets {
 		t.Run(target, func(t *testing.T) {
