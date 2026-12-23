@@ -12,13 +12,13 @@ import (
 
 	"go.helvionics.tech/drivers/fbdisplay"
 	"go.helvionics.tech/drivers/st7701s"
-	"tinygo.org/x/drivers"
 	"tinygo.org/x/drivers/pixel"
 )
 
 const (
 	dispWidth  = board.DisplayWidth
 	dispHeight = board.DisplayHeight
+	stripH     = 16
 )
 
 func main() {
@@ -48,9 +48,8 @@ func main() {
 	}
 	fmt.Println("ST7701S double-buffered PSRAM streaming started")
 
-	sprite := makeSprite(96)
-	gradient := makeGradientBand(dispWidth, 45)
-	bullseye := makeBullseye(160)
+	strip := pixel.NewImage[pixel.RGB565BE](dispWidth, stripH)
+	boxImg := pixel.NewImage[pixel.RGB565BE](96, 96)
 
 	present := func(label string) {
 		start := time.Now()
@@ -58,41 +57,29 @@ func main() {
 			fmt.Println("Display error:", err)
 			return
 		}
-		fmt.Printf("scene=%s rot=%d vsync=%dus\n", label, disp.Rotation(), time.Since(start).Microseconds())
+		fmt.Printf("scene=%s vsync=%dus\n", label, time.Since(start).Microseconds())
 	}
 
-	// Render initial scene immediately.
-	drawColorBars(&disp, gradient)
+	drawColorBars(&disp, strip)
 	present("colorbars")
-
-	rotations := []drivers.Rotation{
-		drivers.Rotation0,
-		drivers.Rotation90,
-		drivers.Rotation180,
-		drivers.Rotation270,
-	}
 
 	for {
 		time.Sleep(2 * time.Second)
 
-		// Show rotation support with a corner marker + bullseye bitmap.
-		for _, rot := range rotations {
-			_ = disp.SetRotation(rot)
-			drawRotationCard(&disp, bullseye)
-			present("rotation")
-			time.Sleep(1200 * time.Millisecond)
-		}
-		_ = disp.SetRotation(drivers.Rotation0)
+		drawConcentricRings(&disp, strip)
+		present("rings")
+		time.Sleep(2 * time.Second)
 
-		// Smooth 30-frame bouncing pixel.Image sprite at VSYNC.
+		drawTestCard(&disp, strip)
+		present("testcard")
+		time.Sleep(2 * time.Second)
+
 		fmt.Println("scene=bounce (30 frames)")
 		bx, by := int16(40), int16(60)
 		vx, vy := int16(14), int16(11)
 		const boxSize = 96
-		for range 30 {
-			disp.FillScreen(color.RGBA{R: 12, G: 16, B: 28, A: 255})
-			drawBorder(&disp, color.RGBA{R: 0, G: 200, B: 160, A: 255}, 4)
-			_ = disp.DrawBitmap(bx, by, sprite)
+		for frame := range 30 {
+			drawBounceFrame(&disp, boxImg, bx, by, frame)
 			_ = disp.Display()
 			bx += vx
 			by += vy
@@ -104,7 +91,7 @@ func main() {
 			}
 		}
 
-		drawColorBars(&disp, gradient)
+		drawColorBars(&disp, strip)
 		present("colorbars")
 	}
 }
@@ -119,7 +106,7 @@ func drawBorder(d *st7701s.Device, c color.RGBA, thickness int16) {
 	}
 }
 
-func drawColorBars(d *st7701s.Device, grad pixel.Image[pixel.RGB565BE]) {
+func drawColorBars(d *st7701s.Device, strip pixel.Image[pixel.RGB565BE]) {
 	bars := [8]color.RGBA{
 		{R: 255, G: 255, B: 255, A: 255},
 		{R: 255, G: 255, B: 0, A: 255},
@@ -136,83 +123,120 @@ func drawColorBars(d *st7701s.Device, grad pixel.Image[pixel.RGB565BE]) {
 		_ = d.FillRectangle(int16(i*barW), 0, barW, barH, c)
 	}
 
-	// Blit 4 gradient bands using DrawBitmap.
+	// Render 4 separate R, G, B, and grayscale gradient bands via DrawBitmap.
+	row := strip.LimitHeight(1)
 	for band := range 4 {
-		_ = d.DrawBitmap(0, int16(barH+band*45), grad)
+		for x := range dispWidth {
+			v := uint8(x * 255 / (dispWidth - 1))
+			var c pixel.RGB565BE
+			switch band {
+			case 0:
+				c = pixel.NewRGB565BE(v, 0, 0)
+			case 1:
+				c = pixel.NewRGB565BE(0, v, 0)
+			case 2:
+				c = pixel.NewRGB565BE(0, 0, v)
+			default:
+				c = pixel.NewRGB565BE(v, v, v)
+			}
+			row.Set(x, 0, c)
+		}
+		yStart := barH + band*45
+		for y := yStart; y < yStart+45; y++ {
+			_ = d.DrawBitmap(0, int16(y), row)
+		}
 	}
 	drawBorder(d, color.RGBA{R: 255, G: 255, B: 255, A: 255}, 4)
 }
 
-func drawRotationCard(d *st7701s.Device, bullseye pixel.Image[pixel.RGB565BE]) {
-	w, h := d.Size()
-	d.FillScreen(color.RGBA{R: 24, G: 28, B: 36, A: 255})
-
-	// Top-left red square and top cyan header bar make rotation immediately obvious.
-	_ = d.FillRectangle(12, 12, w-24, 36, color.RGBA{R: 0, G: 180, B: 220, A: 255})
-	_ = d.FillRectangle(12, 12, 64, 36, color.RGBA{R: 255, G: 60, B: 60, A: 255})
-
-	bw, bh := bullseye.Size()
-	_ = d.DrawBitmap((w-int16(bw))/2, (h-int16(bh))/2+16, bullseye)
+func drawConcentricRings(d *st7701s.Device, strip pixel.Image[pixel.RGB565BE]) {
+	const cx, cy = dispWidth / 2, dispHeight / 2
+	for y0 := 0; y0 < dispHeight; y0 += stripH {
+		for sy := range stripH {
+			y := y0 + sy
+			dy := y - cy
+			dy2 := dy * dy
+			b := uint8((y * 255) / dispHeight)
+			for x := range dispWidth {
+				dx := x - cx
+				d2 := dx*dx + dy2
+				r := uint8((d2 >> 8) & 0xFF)
+				g := uint8((x * 255) / dispWidth)
+				if (d2/1200)%2 == 0 {
+					strip.Set(x, sy, pixel.NewRGB565BE(r, g, b))
+				} else {
+					strip.Set(x, sy, pixel.NewRGB565BE(255-r, 255-g, b))
+				}
+			}
+		}
+		_ = d.DrawBitmap(0, int16(y0), strip)
+	}
 	drawBorder(d, color.RGBA{R: 255, G: 220, B: 0, A: 255}, 4)
 }
 
-func makeGradientBand(w, h int) pixel.Image[pixel.RGB565BE] {
-	img := pixel.NewImage[pixel.RGB565BE](w, h)
-	for x := range w {
-		v := uint8(x * 255 / (w - 1))
-		c := pixel.NewColor[pixel.RGB565BE](v, 255-v, v/2+64)
-		for y := range h {
-			img.Set(x, y, c)
+func drawTestCard(d *st7701s.Device, strip pixel.Image[pixel.RGB565BE]) {
+	bgDark := pixel.NewRGB565BE(24, 28, 36)
+	bgLight := pixel.NewRGB565BE(48, 56, 72)
+	grid := pixel.NewRGB565BE(96, 112, 136)
+	white := pixel.NewRGB565BE(255, 255, 255)
+	cyan := pixel.NewRGB565BE(0, 220, 255)
+	orange := pixel.NewRGB565BE(255, 140, 0)
+	red := pixel.NewRGB565BE(255, 40, 40)
+
+	const cx, cy = dispWidth / 2, dispHeight / 2
+	for y0 := 0; y0 < dispHeight; y0 += stripH {
+		for sy := range stripH {
+			y := y0 + sy
+			dy := y - cy
+			dy2 := dy * dy
+			for x := range dispWidth {
+				dx := x - cx
+				d2 := dx*dx + dy2
+
+				c := bgDark
+				if ((x/40)+(y/40))%2 == 0 {
+					c = bgLight
+				}
+				if x%40 == 0 || y%40 == 0 {
+					c = grid
+				}
+				switch {
+				case d2 >= 218*218 && d2 <= 222*222:
+					c = white
+				case d2 >= 158*158 && d2 <= 162*162:
+					c = cyan
+				case d2 >= 78*78 && d2 <= 82*82:
+					c = orange
+				case d2 <= 16*16:
+					c = red
+				}
+				if x == cx || y == cy {
+					c = white
+				}
+				strip.Set(x, sy, c)
+			}
 		}
+		_ = d.DrawBitmap(0, int16(y0), strip)
 	}
-	return img
+	drawBorder(d, color.RGBA{R: 255, G: 255, B: 255, A: 255}, 4)
 }
 
-func makeBullseye(size int) pixel.Image[pixel.RGB565BE] {
-	img := pixel.NewImage[pixel.RGB565BE](size, size)
-	cx, cy := size/2, size/2
-	bg := pixel.NewColor[pixel.RGB565BE](24, 28, 36)
-	white := pixel.NewColor[pixel.RGB565BE](255, 255, 255)
-	cyan := pixel.NewColor[pixel.RGB565BE](0, 220, 255)
-	orange := pixel.NewColor[pixel.RGB565BE](255, 140, 0)
-	red := pixel.NewColor[pixel.RGB565BE](255, 40, 40)
+func drawBounceFrame(d *st7701s.Device, box pixel.Image[pixel.RGB565BE], bx, by int16, frame int) {
+	d.FillScreen(color.RGBA{R: 12, G: 16, B: 28, A: 255})
 
-	for y := range size {
-		dy := y - cy
-		for x := range size {
-			dx := x - cx
-			d2 := dx*dx + dy*dy
-			c := bg
-			switch {
-			case d2 <= 14*14:
-				c = red
-			case d2 >= 38*38 && d2 <= 44*44:
-				c = orange
-			case d2 >= 68*68 && d2 <= 74*74:
-				c = cyan
-			case x == cx || y == cy:
-				c = white
+	bw, bh := box.Size()
+	fill := pixel.NewRGB565BE(uint8(80+frame*5), uint8(240-frame*5), uint8(120+frame*4))
+	outline := pixel.NewRGB565BE(255, 255, 255)
+	for y := range bh {
+		isEdgeY := y < 4 || y >= bh-4
+		for x := range bw {
+			if isEdgeY || x < 4 || x >= bw-4 {
+				box.Set(x, y, outline)
+			} else {
+				box.Set(x, y, fill)
 			}
-			img.Set(x, y, c)
 		}
 	}
-	return img
-}
-
-func makeSprite(size int) pixel.Image[pixel.RGB565BE] {
-	img := pixel.NewImage[pixel.RGB565BE](size, size)
-	outline := pixel.NewColor[pixel.RGB565BE](255, 255, 255)
-	for y := range size {
-		for x := range size {
-			if x < 4 || x >= size-4 || y < 4 || y >= size-4 {
-				img.Set(x, y, outline)
-				continue
-			}
-			r := uint8(80 + x*170/size)
-			g := uint8(240 - y*170/size)
-			b := uint8(160)
-			img.Set(x, y, pixel.NewColor[pixel.RGB565BE](r, g, b))
-		}
-	}
-	return img
+	_ = d.DrawBitmap(bx, by, box)
+	drawBorder(d, color.RGBA{R: 0, G: 200, B: 160, A: 255}, 4)
 }
