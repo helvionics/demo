@@ -126,6 +126,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 		"seeed/xiao-esp32c6",
 		"seeed/xiao-esp32s3",
 		"adafruit/feather-esp32s3-tft",
+		"guition/esp32-s3-4848s040",
 		"waveshare/esp32p4-module-devkit",
 	}
 	var cases []buildCase
@@ -338,6 +339,7 @@ func TestSmokeExamples(t *testing.T) {
 		buildCase{name: "psram/esp32", target: "pkg:go.helvionics.tech/board/espressif/esp32-generic", pkg: "./examples/psram", ext: "bin", tags: "soc.psram", ldflags: "-extldflags=--defsym=__psram_size=4M"},
 		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
 		buildCase{name: "psram/esp32p4-module-devkit", target: esp32p4, pkg: "./examples/psram", ext: "bin"},
+		buildCase{name: "esp32s3-dsi/guition-4848s040", target: "pkg:go.helvionics.tech/board/guition/esp32-s3-4848s040", pkg: "./examples/esp32s3-dsi", ext: "bin"},
 	)
 
 	usbExamples := []string{"hid-keyboard", "hid-mouse", "usb-midi", "usb-storage"}
