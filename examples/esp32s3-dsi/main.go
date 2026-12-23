@@ -7,9 +7,6 @@ import (
 	"board"
 	"fmt"
 	"time"
-	"unsafe"
-
-	"go.helvionics.tech/soc/mcu/espressif/esp32"
 )
 
 const (
@@ -17,37 +14,13 @@ const (
 	dispHeight = board.DisplayHeight
 )
 
-// Two full 480x480 RGB565BE framebuffers (450 KB each) in external Octal PSRAM.
-//
-//go:section .psram
-var fb [2][dispWidth * dispHeight]uint16
-
 func main() {
 	time.Sleep(200 * time.Millisecond)
 	fmt.Printf("=== %s Full-FB PSRAM Demo ===\n", board.Name)
-	fmt.Printf("fb[0]=0x%X fb[1]=0x%X size=%d bytes each\n",
-		uintptr(unsafe.Pointer(&fb[0][0])),
-		uintptr(unsafe.Pointer(&fb[1][0])),
-		len(fb[0])*2,
-	)
 
-	board.InitBacklight()
-	board.InitDisplayPanel()
-	fmt.Println("ST7701S 3-wire SPI init complete")
-
-	dsi := &esp32.DSI{}
-	if err := dsi.InitVideo(board.DisplayLaneConfig(), board.DisplayTimings()); err != nil {
-		fmt.Println("InitVideo error:", err)
-		return
-	}
-
-	drawColorBars(&fb[0])
-	if err := dsi.SetFramebuffer(fbBytes(&fb[0])); err != nil {
-		fmt.Println("SetFramebuffer error:", err)
-		return
-	}
-	if err := dsi.StartVideo(); err != nil {
-		fmt.Println("StartVideo error:", err)
+	drawColorBars(board.DisplayFramebuffer(0))
+	if err := board.InitDisplay(); err != nil {
+		fmt.Println("InitDisplay error:", err)
 		return
 	}
 	fmt.Println("Full 480x480 PSRAM streaming started")
@@ -55,7 +28,7 @@ func main() {
 	back := 1
 	swap := func(label string) {
 		start := time.Now()
-		_ = dsi.SwapFramebuffer(fbBytes(&fb[back]))
+		_ = board.SwapDisplay(back)
 		fmt.Printf("scene=%s fb=%d vsync=%dus\n", label, back, time.Since(start).Microseconds())
 		back ^= 1
 	}
@@ -63,11 +36,11 @@ func main() {
 	for {
 		time.Sleep(2 * time.Second)
 
-		drawConcentricRings(&fb[back])
+		drawConcentricRings(board.DisplayFramebuffer(back))
 		swap("rings")
 		time.Sleep(2 * time.Second)
 
-		drawTestCard(&fb[back])
+		drawTestCard(board.DisplayFramebuffer(back))
 		swap("testcard")
 		time.Sleep(2 * time.Second)
 
@@ -76,8 +49,8 @@ func main() {
 		vx, vy := 14, 11
 		const boxSize = 96
 		for frame := range 30 {
-			drawBounceFrame(&fb[back], bx, by, boxSize, frame)
-			_ = dsi.SwapFramebuffer(fbBytes(&fb[back]))
+			drawBounceFrame(board.DisplayFramebuffer(back), bx, by, boxSize, frame)
+			_ = board.SwapDisplay(back)
 			back ^= 1
 			bx += vx
 			by += vy
@@ -89,13 +62,9 @@ func main() {
 			}
 		}
 
-		drawColorBars(&fb[back])
+		drawColorBars(board.DisplayFramebuffer(back))
 		swap("colorbars")
 	}
-}
-
-func fbBytes(buf *[dispWidth * dispHeight]uint16) []byte {
-	return unsafe.Slice((*byte)(unsafe.Pointer(&buf[0])), len(buf)*2)
 }
 
 func rgb565BE(r, g, b uint8) uint16 {
@@ -103,7 +72,7 @@ func rgb565BE(r, g, b uint8) uint16 {
 	return (v >> 8) | (v << 8)
 }
 
-func drawBorder(buf *[dispWidth * dispHeight]uint16, c uint16, thickness int) {
+func drawBorder(buf []uint16, c uint16, thickness int) {
 	for y := range dispHeight {
 		row := y * dispWidth
 		if y < thickness || y >= dispHeight-thickness {
@@ -119,7 +88,7 @@ func drawBorder(buf *[dispWidth * dispHeight]uint16, c uint16, thickness int) {
 	}
 }
 
-func drawColorBars(buf *[dispWidth * dispHeight]uint16) {
+func drawColorBars(buf []uint16) {
 	bars := [8]uint16{
 		rgb565BE(255, 255, 255),
 		rgb565BE(255, 255, 0),
@@ -157,7 +126,7 @@ func drawColorBars(buf *[dispWidth * dispHeight]uint16) {
 	drawBorder(buf, rgb565BE(255, 255, 255), 4)
 }
 
-func drawConcentricRings(buf *[dispWidth * dispHeight]uint16) {
+func drawConcentricRings(buf []uint16) {
 	const cx, cy = dispWidth / 2, dispHeight / 2
 	for y := range dispHeight {
 		dy := y - cy
@@ -179,7 +148,7 @@ func drawConcentricRings(buf *[dispWidth * dispHeight]uint16) {
 	drawBorder(buf, rgb565BE(255, 220, 0), 4)
 }
 
-func drawTestCard(buf *[dispWidth * dispHeight]uint16) {
+func drawTestCard(buf []uint16) {
 	bgDark := rgb565BE(24, 28, 36)
 	bgLight := rgb565BE(48, 56, 72)
 	grid := rgb565BE(96, 112, 136)
@@ -222,7 +191,7 @@ func drawTestCard(buf *[dispWidth * dispHeight]uint16) {
 	drawBorder(buf, white, 4)
 }
 
-func drawBounceFrame(buf *[dispWidth * dispHeight]uint16, bx, by, size, frame int) {
+func drawBounceFrame(buf []uint16, bx, by, size, frame int) {
 	bg := rgb565BE(12, 16, 28)
 	for i := range buf {
 		buf[i] = bg
