@@ -299,6 +299,8 @@ func TestSmokeDrivers(t *testing.T) {
 		{name: "esp32smoke/esp32c3", target: base + "espressif/esp32c3-generic", pkg: "./esp32smoke", ext: "bin"},
 		{name: "esp32smoke/esp32c5", target: base + "espressif/esp32c5-devkitc-1", pkg: "./esp32smoke", ext: "bin"},
 		{name: "esp32smoke/esp32c6", target: base + "espressif/esp32c6-generic", pkg: "./esp32smoke", ext: "bin"},
+		{name: "esp32smoke/esp32p4", target: base + "waveshare/esp32p4-module-devkit", pkg: "./esp32smoke", ext: "bin"},
+		{name: "esp32smoke/esp32p4/cores", target: base + "waveshare/esp32p4-module-devkit", pkg: "./esp32smoke", ext: "bin", scheduler: "cores"},
 		{name: "esp32smoke/esp32/cores", target: base + "espressif/esp32-generic", pkg: "./esp32smoke", ext: "bin", scheduler: "cores"},
 		{name: "esp32smoke/esp32s3/cores+usbotg", target: base + "espressif/esp32s3-generic", pkg: "./esp32smoke", ext: "bin", scheduler: "cores", tags: "usbotg"},
 	}
