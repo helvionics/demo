@@ -37,6 +37,7 @@ type buildCase struct {
 	scheduler string
 	serial    string
 	tags      string
+	ldflags   string
 }
 
 func runBuildCases(t *testing.T, cases []buildCase) {
@@ -56,6 +57,9 @@ func runBuildCases(t *testing.T, cases []buildCase) {
 			}
 			if tc.tags != "" {
 				args = append(args, "-tags="+tc.tags)
+			}
+			if tc.ldflags != "" {
+				args = append(args, "-ldflags="+tc.ldflags)
 			}
 			args = append(args, tc.pkg)
 
@@ -331,6 +335,7 @@ func TestSmokeExamples(t *testing.T) {
 
 	cases = append(cases,
 		buildCase{name: "psram/pico-plus2", target: rp2350b, pkg: "./examples/psram", ext: "uf2"},
+		buildCase{name: "psram/esp32", target: "pkg:go.helvionics.tech/board/espressif/esp32-generic", pkg: "./examples/psram", ext: "bin", tags: "soc.psram", ldflags: "-extldflags=--defsym=__psram_size=4M"},
 		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
 		buildCase{name: "psram/esp32p4-module-devkit", target: esp32p4, pkg: "./examples/psram", ext: "bin"},
 	)
