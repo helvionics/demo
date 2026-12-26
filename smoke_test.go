@@ -277,6 +277,7 @@ func TestSmokeBoardsBCM(t *testing.T) {
 		"raspberrypi/pi-1b",
 		"raspberrypi/pi-2b",
 		"raspberrypi/pi-3b",
+		"raspberrypi/pi-4b",
 		"raspberrypi/pi-zero-w",
 	}
 	var cases []buildCase
@@ -285,6 +286,15 @@ func TestSmokeBoardsBCM(t *testing.T) {
 			buildCase{name: b + "/tasks", target: base + b, pkg: "./blinky", ext: "elf"},
 			buildCase{name: b + "/echo", target: base + b, pkg: "./examples/echo", ext: "elf"},
 		)
+	}
+	for _, b := range []string{"raspberrypi/pi-2b", "raspberrypi/pi-3b", "raspberrypi/pi-4b"} {
+		cases = append(cases, buildCase{
+			name:      b + "/cores",
+			target:    base + b,
+			pkg:       "./blinky",
+			ext:       "elf",
+			scheduler: "cores",
+		})
 	}
 	cases = append(cases,
 		buildCase{name: "raspberrypi/pi-3b/none", target: base + "raspberrypi/pi-3b", pkg: "./blinky", ext: "elf", scheduler: "none"},
