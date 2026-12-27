@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"time"
 
+	"go.helvionics.tech/soc/hal"
 	"go.helvionics.tech/soc/hal/usb"
 	_ "go.helvionics.tech/soc/hal/usb/adc/midi"
 	_ "go.helvionics.tech/soc/hal/usb/hid/keyboard"
@@ -37,6 +38,13 @@ func main() {
 	// Peripherals
 	spi0 := &rp2.SPI{Bus: reg.SPI0}
 	_ = spi0.Configure(rp2.SPIConfig{SCK: rp2.GPIO2, SDO: rp2.GPIO3, SDI: rp2.GPIO4})
+	var spiDev hal.SPIDevice = spi0.NewDevice(rp2.SPIDeviceConfig{CS: rp2.GPIO5, Frequency: 4_000_000, Mode: rp2.Mode0})
+	var spiTx, spiRx [64]byte
+	_ = spiDev.Tx(spiTx[:], spiRx[:])
+	bus := spiDev.Begin()
+	_ = bus.Tx(spiTx[:4], nil)
+	_ = bus.Tx(nil, spiRx[:])
+	spiDev.End()
 	i2c0 := &rp2.I2C{Bus: reg.I2C0}
 	_ = i2c0.Configure(rp2.I2CConfig{SDA: rp2.GPIO4, SCL: rp2.GPIO5})
 	_ = board.PWM0.Configure(rp2.PWMConfig{})
