@@ -14,7 +14,7 @@ Out-of-tree TinyGo applications, portable upstream examples, and smoke tests tar
 
 ## CPU Load
 
-`examples/cpuload` runs known loads, and prints `PASS` if `go.helvionics.tech/soc/cpuload` measures them correctly. It needs `-tags=cpuload`, and `-stack-size=8KB` on boards with large default stacks, such as `esp32p4-nano`.
+`examples/cpuload` runs known loads, and prints `PASS` if `go.helvionics.tech/soc/cpuload` measures them correctly. It needs `-tags=cpuload`.
 
 ## Building & Flashing
 

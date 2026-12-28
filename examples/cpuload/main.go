@@ -1,6 +1,5 @@
 // This example runs known loads and checks that cpuload measures them. Build it
-// with -tags=cpuload, and with -scheduler=tasks or -scheduler=cores. On boards
-// with large default stacks, such as esp32p4-nano, add -stack-size=8KB.
+// with -tags=cpuload, and with -scheduler=tasks or -scheduler=cores.
 package main
 
 import (
