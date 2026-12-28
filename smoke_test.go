@@ -127,6 +127,7 @@ func TestSmokeBoardsESP32(t *testing.T) {
 		"seeed/xiao-esp32s3",
 		"adafruit/feather-esp32s3-tft",
 		"guition/esp32-s3-4848s040",
+		"lilygo/t3-v1.6.1",
 		"waveshare/esp32p4-module-devkit",
 	}
 	var cases []buildCase
