@@ -353,6 +353,17 @@ func TestSmokeExamples(t *testing.T) {
 		buildCase{name: "esp32s3-dsi/guition-4848s040", target: "pkg:go.helvionics.tech/board/guition/esp32-s3-4848s040", pkg: "./examples/esp32s3-dsi", ext: "bin"},
 	)
 
+	for _, tc := range []struct{ name, target, schedulers string }{
+		{"esp32", "pkg:go.helvionics.tech/board/espressif/esp32-generic", "tasks cores"},
+		{"esp32c3", esp32c3, "tasks"},
+		{"esp32p4", esp32p4, "tasks cores"},
+		{"esp32s3", esp32s3, "tasks cores"},
+	} {
+		for _, scheduler := range strings.Fields(tc.schedulers) {
+			cases = append(cases, buildCase{name: "cpuload/" + tc.name + "/" + scheduler, target: tc.target, pkg: "./examples/cpuload", ext: "bin", scheduler: scheduler, tags: "cpuload"})
+		}
+	}
+
 	usbExamples := []string{"hid-keyboard", "hid-mouse", "usb-midi", "usb-storage"}
 	for _, ex := range usbExamples {
 		cases = append(cases,

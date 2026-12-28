@@ -12,6 +12,10 @@ Out-of-tree TinyGo applications, portable upstream examples, and smoke tests tar
   `bench-goro`, `blinky1`, `deepsleep`, `echo`, `embed`, `empty`, `flash`, `hid-keyboard`, `hid-mouse`, `hwrng`, `i2c-scan`, `memstats`, `psram`, `rand`, `reset`, `serial`, `time-offset`, `usb-midi`, `usb-storage`, `watchdog`.
 - `smoke_test.go` / `Makefile` — 153-subtest cross-compilation and `tinygo info -overlay` verification suite.
 
+## CPU Load
+
+`examples/cpuload` runs known loads, and prints `PASS` if `go.helvionics.tech/soc/cpuload` measures them correctly. It needs `-tags=cpuload`, and `-stack-size=8KB` on boards with large default stacks, such as `esp32p4-nano`.
+
 ## Building & Flashing
 
 ```bash
