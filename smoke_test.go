@@ -351,6 +351,7 @@ func TestSmokeExamples(t *testing.T) {
 		buildCase{name: "psram/esp32s3-n16r8", target: "pkg:go.helvionics.tech/board/espressif/esp32s3-n16r8-devkit", pkg: "./examples/psram", ext: "bin"},
 		buildCase{name: "psram/esp32p4-module-devkit", target: esp32p4, pkg: "./examples/psram", ext: "bin"},
 		buildCase{name: "esp32s3-dsi/guition-4848s040", target: "pkg:go.helvionics.tech/board/guition/esp32-s3-4848s040", pkg: "./examples/esp32s3-dsi", ext: "bin"},
+		buildCase{name: "esp32p4-dsi/waveshare-p4-devkit", target: esp32p4, pkg: "./examples/esp32p4-dsi", ext: "bin"},
 	)
 
 	for _, tc := range []struct{ name, target, schedulers string }{
