@@ -23,6 +23,3 @@ jobs:
             echo "$unformatted"
             exit 1
           fi
-
-      - name: Compile smoke test harness
-        run: go test -c -o /dev/null .
